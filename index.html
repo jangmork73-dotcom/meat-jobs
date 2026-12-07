@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#A61C28">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <title>육가공·정육 전문 구인구직</title>
 <style>
@@ -709,8 +710,44 @@
   .notice-bar {
     font-size: 11px;
     color: var(--ink-3);
-    margin-top: 16px;
+    margin-top: 6px;
     text-align: center;
+  }
+
+  .db-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    align-items: center;
+    justify-content: center;
+    margin-top: 16px;
+    padding: 9px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 11.5px;
+    color: var(--ink-2);
+    text-align: center;
+  }
+
+  .db-strip .dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--green);
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+
+  .db-strip .dot.off {
+    background: var(--ink-3);
+  }
+
+  .db-strip .visit-stat {
+    font-family: 'JetBrains Mono', 'Pretendard', monospace;
+    font-weight: 600;
+    color: var(--ink);
   }
 </style>
 </head>
@@ -830,8 +867,13 @@
 
     <main id="cardsContainer" class="cards-grid"></main>
 
+    <div class="db-strip">
+      <span class="visit-stat" id="visitStat" hidden></span>
+      <span id="syncState"><span class="dot off" id="syncDot"></span><span id="syncText">공용 저장소 확인 중…</span></span>
+    </div>
+
     <p class="notice-bar">
-      * 기본 등록된 공고·인재는 조건 탐색용 예시이며, 직접 등록한 글과 찜·메모는 이 앱에 자동 저장됩니다.
+      * 기본 등록된 공고·인재는 조건 탐색용 예시입니다. 직접 등록한 글은 공용 저장소에 저장되어 다른 방문자에게도 보이고, 찜·메모는 이 기기에만 저장됩니다.
     </p>
   </div>
 
@@ -1229,6 +1271,217 @@
     }
   ];
 
+  /* ---------- 공용 저장소(Supabase) 연동 ---------- */
+  // 프론트엔드에는 publishable(anon) 키만 넣습니다. service_role/secret 키는 절대 넣지 마세요.
+  const DB = {
+    url: "https://dndochgqntafrtxuhpjb.supabase.co",
+    key: "sb_publishable_s0cXDzBwO3Y0hBi5TYG2kg_OZ-fwnDG",
+    readPath: "/rest/v1/listings_public",
+    writePath: "/rest/v1/listings",
+    select: "select=id,kind,sector,title,org,region,area,age,career,career_num,pay_band,pay_num,pay_text,tags,desc_text,phone,created_date,created_at&order=created_at.desc&limit=500"
+  };
+
+  let remoteItems = [];
+  let dbOnline = null;
+
+  function dbRequest(path, opts) {
+    opts = opts || {};
+    const headers = {
+      "apikey": DB.key,
+      "Authorization": "Bearer " + DB.key
+    };
+    if (opts.body !== undefined) headers["Content-Type"] = "application/json";
+    if (opts.prefer) headers["Prefer"] = opts.prefer;
+    const init = { method: opts.method || "GET", headers: headers };
+    if (opts.body !== undefined) init.body = JSON.stringify(opts.body);
+    if (typeof AbortController !== "undefined") {
+      const ctrl = new AbortController();
+      init.signal = ctrl.signal;
+      setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 5000);
+    }
+    return fetch(DB.url + path, init).then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.text().then(function (t) {
+        if (!t) return null;
+        try { return JSON.parse(t); } catch (e) { return t; }
+      });
+    });
+  }
+
+  function dbRpc(name, args) {
+    return dbRequest("/rest/v1/rpc/" + name, { method: "POST", body: args || {} });
+  }
+
+  function rowToItem(r) {
+    return {
+      id: r.id, kind: r.kind, sector: r.sector, title: r.title, org: r.org,
+      region: r.region, area: r.area, age: r.age, career: r.career,
+      careerNum: r.career_num, payBand: r.pay_band, payNum: r.pay_num,
+      payText: r.pay_text, tags: r.tags || [], desc: r.desc_text,
+      phone: r.phone || "", date: r.created_date, remote: true
+    };
+  }
+
+  function itemToRow(item, ownerHash) {
+    return {
+      id: item.id, kind: item.kind, sector: item.sector, title: item.title,
+      org: item.org, region: item.region, area: item.area, age: item.age,
+      career: item.career, career_num: item.careerNum || 0,
+      pay_band: item.payBand, pay_num: item.payNum || 0, pay_text: item.payText,
+      tags: item.tags || [], desc_text: item.desc || "", phone: item.phone || "",
+      created_date: item.date, owner_hash: ownerHash
+    };
+  }
+
+  function randomKey(bytes) {
+    const arr = new Uint8Array(bytes);
+    if (window.crypto && window.crypto.getRandomValues) {
+      window.crypto.getRandomValues(arr);
+    } else {
+      for (let i = 0; i < bytes; i++) arr[i] = Math.floor(Math.random() * 256);
+    }
+    return Array.from(arr).map(function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+  }
+
+  function storedKey(name) {
+    let v = null;
+    try { v = localStorage.getItem(name); } catch (e) {}
+    if (!v) {
+      v = randomKey(16);
+      try { localStorage.setItem(name, v); } catch (e) {}
+    }
+    return v;
+  }
+
+  let ownerHashCache = null;
+  async function getOwnerHash() {
+    if (ownerHashCache) return ownerHashCache;
+    const token = storedKey("mj_owner_token");
+    if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+      try {
+        const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+        ownerHashCache = Array.from(new Uint8Array(buf))
+          .map(function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+        return ownerHashCache;
+      } catch (e) {}
+    }
+    // crypto.subtle 이 없는 환경용 대체 해시(64자)
+    let out = "";
+    for (let round = 0; round < 8; round++) {
+      let h = (2166136261 ^ round) >>> 0;
+      const s = token + ":" + round;
+      for (let i = 0; i < s.length; i++) {
+        h = ((h ^ s.charCodeAt(i)) * 16777619) >>> 0;
+      }
+      out += ("0000000" + h.toString(16)).slice(-8);
+    }
+    ownerHashCache = out;
+    return ownerHashCache;
+  }
+
+  // 내가 이 기기에서 등록한 글인지 (삭제 버튼·'내 등록' 표시 기준)
+  function isMine(item) {
+    if (!item || !item.id || item.id.indexOf("custom_") !== 0) return false;
+    try { if (localStorage.getItem(item.id)) return true; } catch (e) {}
+    return false;
+  }
+
+  function updateStatus() {
+    const dot = document.getElementById("syncDot");
+    const text = document.getElementById("syncText");
+    if (!dot || !text) return;
+    if (dbOnline === true) {
+      dot.classList.remove("off");
+      text.textContent = "공용 저장소 연결됨 · 새 글은 모든 방문자에게 공유됩니다";
+    } else if (dbOnline === false) {
+      dot.classList.add("off");
+      text.textContent = "오프라인 모드 · 이 기기에만 저장됩니다";
+    }
+  }
+
+  function loadRemote() {
+    return dbRequest(DB.readPath + "?" + DB.select)
+      .then(function (rows) {
+        remoteItems = (rows || []).map(rowToItem);
+        dbOnline = true;
+      })
+      .catch(function () {
+        dbOnline = false;
+      })
+      .then(function () {
+        updateStatus();
+        render();
+        return dbOnline;
+      });
+  }
+
+  async function pushItem(item) {
+    try {
+      const hash = await getOwnerHash();
+      await dbRequest(DB.writePath, {
+        method: "POST",
+        body: itemToRow(item, hash),
+        prefer: "return=minimal"
+      });
+      dbOnline = true;
+      updateStatus();
+      loadRemote();
+      return true;
+    } catch (e) {
+      dbOnline = false;
+      updateStatus();
+      return false;
+    }
+  }
+
+  async function deleteCloud(id) {
+    try {
+      const hash = await getOwnerHash();
+      const ok = await dbRpc("delete_listing", { p_id: id, p_owner_hash: hash });
+      loadRemote();
+      return ok === true;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function todayLocal() {
+    const d = new Date();
+    return d.getFullYear() + "-" +
+      ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+  }
+
+  // 방문 기록: 브라우저마다 고유 키를 만들어 하루 1회만 집계 (sessionStorage 로 세션 중복 방지)
+  async function trackVisit() {
+    const key = storedKey("mj_visitor");
+    let counted = false;
+    try { counted = sessionStorage.getItem("mj_visit_" + todayLocal()) === "1"; } catch (e) {}
+    if (!counted) {
+      try {
+        await dbRpc("record_visit", { p_key: key });
+        try { sessionStorage.setItem("mj_visit_" + todayLocal(), "1"); } catch (e) {}
+      } catch (e) {}
+    }
+    refreshVisitStats();
+  }
+
+  async function refreshVisitStats() {
+    const el = document.getElementById("visitStat");
+    if (!el) return;
+    try {
+      const res = await Promise.all([
+        dbRpc("get_daily_visits", {}),
+        dbRpc("get_visit_series", { p_days: 7 })
+      ]);
+      const today = (res[0] && res[0][0]) || { visitors: 0, visits: 0 };
+      const series = res[1] || [];
+      const yest = series.length >= 2 ? Number(series[series.length - 2].visitors || 0) : 0;
+      const week = series.reduce(function (s, r) { return s + Number(r.visitors || 0); }, 0);
+      el.textContent = "오늘 방문자 " + today.visitors + "명 · 어제 " + yest + "명 · 최근 7일 " + week + "명";
+      el.hidden = false;
+    } catch (e) {}
+  }
+
   // State
   let activeTab = "job";
   let selectedSector = "";
@@ -1302,8 +1555,20 @@
         hiddenIds.add(k.slice(7));
       }
     }
-    const base = SAMPLE_ITEMS.filter(x => !hiddenIds.has(x.id));
-    return [...custom, ...base];
+    const seen = new Set();
+    const out = [];
+    // 공용 저장소 글 → 이 기기에서 등록한 글 순서로 합치고 id 기준 중복 제거
+    [...remoteItems, ...custom].forEach(function (item) {
+      if (!item || !item.id || seen.has(item.id) || hiddenIds.has(item.id)) return;
+      seen.add(item.id);
+      out.push(item);
+    });
+    SAMPLE_ITEMS.forEach(function (item) {
+      if (seen.has(item.id) || hiddenIds.has(item.id)) return;
+      seen.add(item.id);
+      out.push(item);
+    });
+    return out;
   }
 
   function updateSelectHighlights() {
@@ -1389,7 +1654,7 @@
 
     els.cards.innerHTML = filtered.map(item => {
       const fav = isFav(item.id);
-      const isCustom = item.id.startsWith("custom_");
+      const isCustom = isMine(item);
       const kindBadge = item.kind === "job"
         ? `<span class="badge badge-type-job">구인</span>`
         : `<span class="badge badge-type-talent">인재</span>`;
@@ -1469,19 +1734,28 @@
       actions.push(`<a class="btn-secondary" href="tel:${escapeHtml(item.phone)}">전화 걸기 (${escapeHtml(item.phone)})</a>`);
     }
     actions.push(`<a class="btn-secondary" href="prompt:육가공·정육 구인구직 앱에서 본 공고 조건으로 지원/문의 초안 좀 써줘">피클에게 문의 초안 부탁</a>`);
-    if (id.startsWith("custom_")) {
+    if (isMine(item)) {
       actions.push(`<button type="button" class="btn-danger" id="deleteItemBtn">삭제</button>`);
     }
     document.getElementById("dActions").innerHTML = actions.join("");
 
     const delBtn = document.getElementById("deleteItemBtn");
     if (delBtn) {
-      delBtn.onclick = () => {
+      const wasRemote = Boolean(item.remote);
+      delBtn.onclick = async () => {
         localStorage.removeItem(id);
         localStorage.removeItem("fav_" + id);
         localStorage.removeItem("memo_" + id);
+        remoteItems = remoteItems.filter(function (x) { return x.id !== id; });
         closeDetail();
         render();
+        if (!wasRemote) return;
+        const ok = await deleteCloud(id);
+        if (ok === false) {
+          alert("공용 저장소에서 삭제 권한을 확인하지 못했습니다. 다른 기기에서 등록한 글은 작성한 기기에서만 삭제할 수 있습니다.");
+        } else if (ok === null) {
+          alert("지금은 공용 저장소에 연결되지 않아 서버에서 삭제하지 못했습니다. 연결된 뒤 다시 시도해 주세요.");
+        }
       };
     }
 
@@ -1565,7 +1839,7 @@
     if (e.target === els.createModal) els.createModal.classList.remove("open");
   });
 
-  els.createForm.addEventListener("submit", e => {
+  els.createForm.addEventListener("submit", async e => {
     e.preventDefault();
     const id = "custom_" + Date.now();
     const payBand = document.getElementById("cPayBand").value;
@@ -1603,9 +1877,26 @@
       b.classList.toggle("active", b.dataset.tab === activeTab);
     });
     render();
+
+    // 공용 저장소에 올려 다른 방문자에게도 보이게 한다 (실패하면 이 기기에만 저장)
+    await pushItem(item);
   });
 
   render();
+  loadRemote();
+  trackVisit();
+  setInterval(function () { loadRemote(); refreshVisitStats(); }, 60000);
+
+  let lastPull = Date.now();
+  function pullIfStale() {
+    if (Date.now() - lastPull < 15000) return;
+    lastPull = Date.now();
+    loadRemote();
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") pullIfStale();
+  });
+  window.addEventListener("focus", pullIfStale);
 })();
 </script>
 </body>
