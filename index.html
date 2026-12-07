@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#A61C28">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<title>육가공·정육 전문 구인구직</title>
+<style>
+  :root {
+    --bg: #FAF7F2;
+    --surface: #FFFFFF;
+    --surface-2: #F3EDE3;
+    --ink: #1C1917;
+    --ink-2: #57534E;
+    --ink-3: #8A8178;
+    --border: #E5DFD5;
+    --accent: #A61C28;
+    --accent-soft: #FCECEE;
+    --accent-ink: #FFFFFF;
+    --amber: #B45309;
+    --amber-soft: #FEF3C7;
+    --green: #15803D;
+    --green-soft: #DCFCE7;
+    --shadow: 0 2px 10px rgba(28, 25, 23, 0.06);
+    --radius: 14px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141210;
+      --surface: #1F1C19;
+      --surface-2: #2A2521;
+      --ink: #F5F2ED;
+      --ink-2: #C2BAB0;
+      --ink-3: #8D857B;
+      --border: #332E29;
+      --accent: #E04F5F;
+      --accent-soft: #3B181C;
+      --accent-ink: #FFFFFF;
+      --amber: #F59E0B;
+      --amber-soft: #3B280D;
+      --green: #4ADE80;
+      --green-soft: #132F1E;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.45;
+    overflow-x: hidden;
+  }
+
+  body {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+
+  .app-shell {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 16px 16px 24px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0 14px;
+    border-bottom: 2px solid var(--border);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-badge {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    box-shadow: 0 3px 10px rgba(166, 28, 40, 0.25);
+  }
+
+  .brand-text {
+    min-width: 0;
+  }
+
+  .brand-title {
+    margin: 0;
+    font-family: 'Do Hyeon', 'Pretendard', sans-serif;
+    font-size: 22px;
+    font-weight: 400;
+    letter-spacing: 0.2px;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+
+  .brand-sub {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: var(--ink-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border: none;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .btn-primary:active {
+    transform: scale(0.97);
+  }
+
+  /* Mode Tabs */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: var(--surface-2);
+    padding: 4px;
+    border-radius: 12px;
+    margin: 14px 0 12px;
+  }
+
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-2);
+    padding: 9px 6px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .tab-btn.active {
+    background: var(--surface);
+    color: var(--accent);
+    box-shadow: var(--shadow);
+  }
+
+  .tab-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    background: var(--surface-2);
+    color: var(--ink-2);
+    padding: 1px 6px;
+    border-radius: 999px;
+  }
+
+  .tab-btn.active .tab-count {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  /* Search & Filters */
+  .filter-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+
+  .search-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .search-input-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 9px 12px 9px 34px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14px;
+    outline: none;
+  }
+
+  .search-input:focus {
+    border-color: var(--accent);
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ink-3);
+    pointer-events: none;
+  }
+
+  .sort-select {
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    outline: none;
+  }
+
+  .filter-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  @media (min-width: 720px) {
+    .filter-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .filter-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-2);
+    letter-spacing: 0.2px;
+  }
+
+  .filter-select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 500;
+    outline: none;
+  }
+
+  .filter-select.has-val {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .filter-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+
+  .reset-btn {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--ink-2);
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* Summary Bar */
+  .summary-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 12px;
+    scrollbar-width: none;
+  }
+  .summary-strip::-webkit-scrollbar { display: none; }
+
+  .quick-chip {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-2);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .quick-chip.active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+
+  /* Cards Grid */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  @media (min-width: 720px) {
+    .cards-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .job-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.12s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .job-card:active {
+    transform: scale(0.99);
+  }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  .badge-type-job {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .badge-type-talent {
+    background: var(--amber-soft);
+    color: var(--amber);
+  }
+
+  .badge-sector {
+    background: var(--surface-2);
+    color: var(--ink-2);
+  }
+
+  .badge-mine {
+    background: var(--green-soft);
+    color: var(--green);
+  }
+
+  .fav-btn {
+    border: none;
+    background: transparent;
+    padding: 2px 4px;
+    font-size: 18px;
+    cursor: pointer;
+    line-height: 1;
+    color: var(--ink-3);
+    flex-shrink: 0;
+  }
+
+  .fav-btn.active {
+    color: var(--accent);
+  }
+
+  .card-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.35;
+  }
+
+  .card-org {
+    font-size: 13px;
+    color: var(--ink-2);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .specs-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+  }
+
+  .spec-item {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .spec-k {
+    font-size: 10px;
+    color: var(--ink-3);
+    font-weight: 600;
+  }
+
+  .spec-v {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .spec-v.pay {
+    font-family: 'JetBrains Mono', 'Pretendard', monospace;
+    color: var(--accent);
+  }
+
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .tag-pill {
+    font-size: 11px;
+    color: var(--ink-2);
+    background: var(--surface-2);
+    padding: 2px 7px;
+    border-radius: 5px;
+  }
+
+  .card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--ink-3);
+    padding-top: 4px;
+  }
+
+  /* Empty state */
+  .empty-box {
+    text-align: center;
+    padding: 40px 20px;
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    color: var(--ink-2);
+  }
+
+  .empty-box p {
+    margin: 8px 0 14px;
+    font-size: 14px;
+  }
+
+  /* Modal / Sheet */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.52);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 100;
+    padding: 0;
+  }
+
+  @media (min-width: 640px) {
+    .modal-backdrop {
+      align-items: center;
+      padding: 20px;
+    }
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-sheet {
+    width: 100%;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--surface);
+    border-radius: 20px 20px 0 0;
+    padding: 18px 18px calc(24px + env(safe-area-inset-bottom));
+    box-shadow: 0 -6px 30px rgba(0, 0, 0, 0.25);
+  }
+
+  @media (min-width: 640px) {
+    .modal-sheet {
+      border-radius: 18px;
+      padding-bottom: 22px;
+    }
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+
+  .modal-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+  }
+
+  .close-btn {
+    border: none;
+    background: var(--surface-2);
+    color: var(--ink);
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    font-size: 18px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+
+  .detail-section {
+    margin-bottom: 14px;
+  }
+
+  .detail-section h4 {
+    margin: 0 0 6px;
+    font-size: 12px;
+    color: var(--ink-3);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  .detail-body {
+    font-size: 14px;
+    color: var(--ink);
+    white-space: pre-line;
+    background: var(--bg);
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+
+  .memo-area {
+    width: 100%;
+    min-height: 70px;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13px;
+    resize: vertical;
+  }
+
+  .modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .btn-secondary {
+    flex: 1;
+    min-width: 120px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .btn-danger {
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--accent);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Form */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  @media (min-width: 520px) {
+    .form-grid.two {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .form-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .form-row label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-2);
+  }
+
+  .form-row input,
+  .form-row select,
+  .form-row textarea {
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+  }
+
+  .form-row textarea {
+    min-height: 76px;
+    resize: vertical;
+  }
+
+  .notice-bar {
+    font-size: 11px;
+    color: var(--ink-3);
+    margin-top: 16px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 4l6 6-9.5 9.5a2.12 2.12 0 0 1-3 0L4 16l10-12z"/>
+            <path d="M16.5 6.5l1 1"/>
+            <path d="M4 20l3.5-3.5"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">육가공·정육 전문 구인구직</h1>
+          <p class="brand-sub">정육점 · 마트 정육코너 · 식육포장처리업 지역·나이·경력·급여 매칭</p>
+        </div>
+      </div>
+      <button type="button" class="btn-primary" id="openCreateBtn">+ 등록하기</button>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="job">
+        구인 공고 <span class="tab-count" id="countJob">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="talent">
+        전문 인재 <span class="tab-count" id="countTalent">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="fav">
+        찜한 목록 <span class="tab-count" id="countFav">0</span>
+      </button>
+    </nav>
+
+    <section class="filter-panel" aria-label="조건 필터">
+      <div class="search-row">
+        <div class="search-input-wrap">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+          </svg>
+          <input type="search" id="searchInput" class="search-input" placeholder="한우, 발골, 정형, 마트, 성북구 등 검색">
+        </div>
+        <select id="sortSelect" class="sort-select" aria-label="정렬">
+          <option value="recent">최신순</option>
+          <option value="pay_desc">급여 높은순</option>
+          <option value="career_desc">경력 높은순</option>
+        </select>
+      </div>
+
+      <div class="filter-grid">
+        <div class="filter-field">
+          <label class="filter-label" for="fRegion">지역</label>
+          <select id="fRegion" class="filter-select">
+            <option value="">전체 지역</option>
+            <option value="서울">서울</option>
+            <option value="경기">경기</option>
+            <option value="인천">인천</option>
+            <option value="충청">충청·대전·세종</option>
+            <option value="경상">경상·부산·대구</option>
+            <option value="전라">전라·광주</option>
+            <option value="강원제주">강원·제주</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label class="filter-label" for="fAge">나이</label>
+          <select id="fAge" class="filter-select">
+            <option value="">전체 연령</option>
+            <option value="20대">20대</option>
+            <option value="30대">30대</option>
+            <option value="40대">40대</option>
+            <option value="50대">50대</option>
+            <option value="60대+">60대 이상</option>
+            <option value="연령무관">연령무관</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label class="filter-label" for="fCareer">경력</label>
+          <select id="fCareer" class="filter-select">
+            <option value="">전체 경력</option>
+            <option value="신입">신입·보조</option>
+            <option value="1~3년">1~3년</option>
+            <option value="3~5년">3~5년</option>
+            <option value="5~10년">5~10년</option>
+            <option value="10년+">10년 이상 베테랑</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label class="filter-label" for="fPay">급여</label>
+          <select id="fPay" class="filter-select">
+            <option value="">전체 급여</option>
+            <option value="~300">월 300만 이하</option>
+            <option value="300~350">월 300~350만</option>
+            <option value="350~400">월 350~400만</option>
+            <option value="400~450">월 400~450만</option>
+            <option value="450+">월 450만 이상</option>
+            <option value="일당">일당·협의</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filter-footer">
+        <span id="resultSummary">검색 결과 0건</span>
+        <button type="button" class="reset-btn" id="resetBtn">조건 초기화</button>
+      </div>
+    </section>
+
+    <div class="summary-strip" id="quickChips">
+      <button type="button" class="quick-chip active" data-sector="">전체 업태</button>
+      <button type="button" class="quick-chip" data-sector="정육점">동네 정육점</button>
+      <button type="button" class="quick-chip" data-sector="마트">마트 정육코너</button>
+      <button type="button" class="quick-chip" data-sector="육가공">식육포장·육가공장</button>
+      <button type="button" class="quick-chip" data-sector="발골">발골·정형 전문</button>
+    </div>
+
+    <main id="cardsContainer" class="cards-grid"></main>
+
+    <p class="notice-bar">
+      * 기본 등록된 공고·인재는 조건 탐색용 예시이며, 직접 등록한 글과 찜·메모는 이 앱에 자동 저장됩니다.
+    </p>
+  </div>
+
+  <!-- Detail Modal -->
+  <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2 class="modal-title" id="dTitle">상세 정보</h2>
+        <button type="button" class="close-btn" id="closeDetailBtn" aria-label="닫기">&times;</button>
+      </div>
+      <div id="dMeta" class="badges" style="margin-bottom:10px;"></div>
+      <div id="dSpecs" class="specs-grid" style="margin-bottom:14px;"></div>
+      <div class="detail-section">
+        <h4>상세 조건 및 업무 내용</h4>
+        <div class="detail-body" id="dDesc"></div>
+      </div>
+      <div class="detail-section">
+        <h4>내 메모 (면접·통화 기록)</h4>
+        <textarea id="dMemo" class="memo-area" placeholder="통화 내용, 면접 일정, 희망 조건 등을 메모해 두세요."></textarea>
+      </div>
+      <div class="modal-actions" id="dActions"></div>
+    </div>
+  </div>
+
+  <!-- Create Modal -->
+  <div class="modal-backdrop" id="createModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2 class="modal-title">새 공고 / 인재 등록</h2>
+        <button type="button" class="close-btn" id="closeCreateBtn" aria-label="닫기">&times;</button>
+      </div>
+      <form id="createForm" class="form-grid">
+        <div class="form-grid two">
+          <div class="form-row">
+            <label for="cKind">구분</label>
+            <select id="cKind" required>
+              <option value="job">구인 공고 (사람 구함)</option>
+              <option value="talent">전문 인재 (일자리 구함)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="cSector">업태·분야</label>
+            <select id="cSector" required>
+              <option value="정육점">동네 정육점</option>
+              <option value="마트">마트 정육코너</option>
+              <option value="육가공">식육포장·육가공장</option>
+              <option value="발골">발골·정형 전문</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label for="cTitle">제목 (예: 한우·한돈 정형 실장님 모십니다 / 12년차 발골 기술자)</label>
+          <input type="text" id="cTitle" required placeholder="제목 입력">
+        </div>
+
+        <div class="form-grid two">
+          <div class="form-row">
+            <label for="cOrg">매장명 또는 이름(닉네임)</label>
+            <input type="text" id="cOrg" required placeholder="예: 성북한우직판장 / 김OO">
+          </div>
+          <div class="form-row">
+            <label for="cRegion">지역 (광역)</label>
+            <select id="cRegion" required>
+              <option value="서울">서울</option>
+              <option value="경기">경기</option>
+              <option value="인천">인천</option>
+              <option value="충청">충청·대전·세종</option>
+              <option value="경상">경상·부산·대구</option>
+              <option value="전라">전라·광주</option>
+              <option value="강원제주">강원·제주</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid two">
+          <div class="form-row">
+            <label for="cArea">상세 지역 (구·시)</label>
+            <input type="text" id="cArea" required placeholder="예: 서울 성북구 길음동">
+          </div>
+          <div class="form-row">
+            <label for="cAge">나이 조건 / 연령대</label>
+            <select id="cAge" required>
+              <option value="연령무관">연령무관</option>
+              <option value="20대">20대</option>
+              <option value="30대">30대</option>
+              <option value="40대">40대</option>
+              <option value="50대">50대</option>
+              <option value="60대+">60대 이상</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid two">
+          <div class="form-row">
+            <label for="cCareer">경력</label>
+            <select id="cCareer" required>
+              <option value="신입">신입·보조</option>
+              <option value="1~3년">1~3년</option>
+              <option value="3~5년">3~5년</option>
+              <option value="5~10년">5~10년</option>
+              <option value="10년+">10년 이상 베테랑</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="cPayBand">급여 구간</label>
+            <select id="cPayBand" required>
+              <option value="~300">월 300만 이하</option>
+              <option value="300~350">월 300~350만</option>
+              <option value="350~400" selected>월 350~400만</option>
+              <option value="400~450">월 400~450만</option>
+              <option value="450+">월 450만 이상</option>
+              <option value="일당">일당·협의</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid two">
+          <div class="form-row">
+            <label for="cPayText">급여 표기 (숫자/조건)</label>
+            <input type="text" id="cPayText" required placeholder="예: 월 380만 (세전)">
+          </div>
+          <div class="form-row">
+            <label for="cPhone">연락처 (선택)</label>
+            <input type="tel" id="cPhone" placeholder="예: 010-1234-5678">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label for="cTags">주요 기술·조건 태그 (쉼표로 구분)</label>
+          <input type="text" id="cTags" placeholder="예: 한우정형, 주5일, 중식제공">
+        </div>
+
+        <div class="form-row">
+          <label for="cDesc">상세 설명</label>
+          <textarea id="cDesc" required placeholder="근무시간, 휴무일, 주요 업무(발골/정형/진열/세절), 복리후생 등을 적어주세요."></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary" style="width:100%; justify-content:center; padding:12px;">등록 완료</button>
+      </form>
+    </div>
+  </div>
+
+<script>
+(function() {
+  const SAMPLE_ITEMS = [
+    {
+      id: "j1",
+      kind: "job",
+      sector: "정육점",
+      title: "한우·한돈 정형 및 매장 관리 실장님 구인",
+      org: "성북 한우명가 직판장",
+      region: "서울",
+      area: "서울 성북구 돈암동",
+      age: "40대",
+      career: "5~10년",
+      careerNum: 7,
+      payBand: "400~450",
+      payNum: 420,
+      payText: "월 420만",
+      tags: ["한우정형", "선물세트", "주5일", "4대보험"],
+      desc: "• 근무시간: 08:30 ~ 19:30 (주 5일제, 일요일 교대 휴무)\n• 주요업무: 한우·한돈 정형, 진열 판매, 명절 세트 작업\n• 자격요건: 정육점 경력 5년 이상, 40~50대 우대\n• 복리후생: 4대보험, 퇴직금 별도, 중식 제공, 명절 상여",
+      phone: "",
+      date: "2026-12-07"
+    },
+    {
+      id: "j2",
+      kind: "job",
+      sector: "마트",
+      title: "중형 식자재마트 정육코너 팀장급 모집",
+      org: "하남 프레시 식자재마트",
+      region: "경기",
+      area: "경기 하남시 덕풍동",
+      age: "30대",
+      career: "3~5년",
+      careerNum: 4,
+      payBand: "350~400",
+      payNum: 380,
+      payText: "월 380만",
+      tags: ["마트코너", "세절·진열", "주6일", "퇴직금"],
+      desc: "• 근무시간: 08:00 ~ 19:00 (주 6일, 평일 1일 휴무)\n• 주요업무: 돈육·우육 세절 및 팩 포장, 코너 진열 및 재고 발주\n• 우대사항: 마트 정육코너 경력 3년 이상, 인근 거주자\n• 복리후생: 4대보험, 중식 지원, 연차수당 지급",
+      phone: "",
+      date: "2026-12-07"
+    },
+    {
+      id: "j3",
+      kind: "job",
+      sector: "육가공",
+      title: "식육포장처리업(육가공장) 소·돼지 발골사 채용",
+      org: "(주)안성미트 육가공센터",
+      region: "경기",
+      area: "경기 안성시 공도읍",
+      age: "연령무관",
+      career: "10년+",
+      careerNum: 12,
+      payBand: "450+",
+      payNum: 480,
+      payText: "월 480만",
+      tags: ["대분할·발골", "기숙사제공", "주5일", "고급여"],
+      desc: "• 근무시간: 07:00 ~ 17:00 (주 5일 근무, 토·일 휴무)\n• 주요업무: 지육 발골 및 대분할·소분할, 납품용 정형\n• 자격요건: 발골 경력 10년 이상 숙련자 (연령 무관)\n• 복리후생: 1인 1실 기숙사, 조·중식 제공, 성과급 별도",
+      phone: "",
+      date: "2026-12-06"
+    },
+    {
+      id: "j4",
+      kind: "job",
+      sector: "마트",
+      title: "대형마트 정육코너 보조·신입 사원 (초보 가능)",
+      org: "인천 부평 우리마트",
+      region: "인천",
+      area: "인천 부평구 산곡동",
+      age: "20대",
+      career: "신입",
+      careerNum: 0,
+      payBand: "~300",
+      payNum: 270,
+      payText: "월 270만",
+      tags: ["초보가능", "슬라이스·포장", "기술전수", "4대보험"],
+      desc: "• 근무시간: 09:00 ~ 19:30 (주 5일 근무)\n• 주요업무: 육절기 슬라이스, 트레이 포장, 진열 보조 및 위생 관리\n• 지원자격: 20~30대 성실한 분, 정육 기술 배우고 싶은 신입 환영\n• 복리후생: 4대보험, 중식 제공, 경력 승급제",
+      phone: "",
+      date: "2026-12-06"
+    },
+    {
+      id: "j5",
+      kind: "job",
+      sector: "발골",
+      title: "한우 암소 전문 발골·정형 주간/대타 일당직",
+      org: "충북 청주 우시장 직영점",
+      region: "충청",
+      area: "충북 청주시 흥덕구",
+      age: "50대",
+      career: "10년+",
+      careerNum: 15,
+      payBand: "일당",
+      payNum: 320,
+      payText: "일당 22만",
+      tags: ["한우발골", "일당즉시지급", "주3~4일", "경력우대"],
+      desc: "• 근무시간: 07:30 ~ 17:00 (화·목·토 중심, 요일 협의)\n• 주요업무: 한우 지육 발골 및 특수부위 정형\n• 자격요건: 한우 발골 10년 이상 경력자 (50~60대 베테랑 환영)\n• 급여조건: 일당 22만 원 당일 정산, 중식 제공",
+      phone: "",
+      date: "2026-12-05"
+    },
+    {
+      id: "j6",
+      kind: "job",
+      sector: "정육점",
+      title: "부산 해운대 고급 정육식당 정형 과장님",
+      org: "해운대 참숯 한우관",
+      region: "경상",
+      area: "부산 해운대구 좌동",
+      age: "40대",
+      career: "5~10년",
+      careerNum: 8,
+      payBand: "400~450",
+      payNum: 430,
+      payText: "월 430만",
+      tags: ["정육식당", "에이징·정형", "월6회휴무", "식사제공"],
+      desc: "• 근무시간: 10:00 ~ 21:00 (브레이크타임 15:00~16:30)\n• 주요업무: 1++ 한우 숙성 관리, 홀 제공용 정형·세팅\n• 자격요건: 정육식당 또는 정육점 경력 5년 이상\n• 복리후생: 월 6회 휴무, 인센티브, 4대보험, 퇴직금",
+      phone: "",
+      date: "2026-12-05"
+    },
+    {
+      id: "j7",
+      kind: "job",
+      sector: "육가공",
+      title: "식자재 납품 육가공장 세절·진공포장 담당자",
+      org: "광주 호남축산유통",
+      region: "전라",
+      area: "광주 광산구 하남산단",
+      age: "30대",
+      career: "1~3년",
+      careerNum: 2,
+      payBand: "300~350",
+      payNum: 320,
+      payText: "월 320만",
+      tags: ["세절·진공포장", "주5일", "오전근무", "통근버스"],
+      desc: "• 근무시간: 07:30 ~ 16:30 (주 5일, 공휴일 휴무)\n• 주요업무: 식당 납품용 돈육·우육 세절 및 진공포장\n• 자격요건: 육가공/마트 세절 경력 1년 이상\n• 복리후생: 통근버스 운행, 중식 제공, 명절 선물",
+      phone: "",
+      date: "2026-12-04"
+    },
+    {
+      id: "j8",
+      kind: "job",
+      sector: "마트",
+      title: "원주 대형 로컬마트 정육 매니저(실장) 구함",
+      org: "강원 원주 농축산마트",
+      region: "강원제주",
+      area: "강원 원주시 무실동",
+      age: "50대",
+      career: "5~10년",
+      careerNum: 9,
+      payBand: "350~400",
+      payNum: 390,
+      payText: "월 390만",
+      tags: ["마트매니저", "수율관리", "주5일", "장기근무"],
+      desc: "• 근무시간: 08:30 ~ 19:00 (주 5일 근무)\n• 주요업무: 한우·한돈 정형, 원가/수율 관리, 고객 응대\n• 우대사항: 40~50대 성실하고 꼼꼼한 기술자 우대\n• 복리후생: 4대보험, 퇴직금, 직원 할인",
+      phone: "",
+      date: "2026-12-04"
+    },
+
+    /* 전문 인재 (구직) */
+    {
+      id: "t1",
+      kind: "talent",
+      sector: "발골",
+      title: "한우·돈육 발골/정형 15년차 베테랑 기술자",
+      org: "박OO 기술자 (남)",
+      region: "서울",
+      area: "서울·경기 북부 전역",
+      age: "50대",
+      career: "10년+",
+      careerNum: 15,
+      payBand: "450+",
+      payNum: 460,
+      payText: "희망 월 450만+",
+      tags: ["한우발골", "지육작업", "수율관리", "즉시출근"],
+      desc: "• 경력사항: 마장동 육가공장 8년 + 서울 대형 정육점 실장 7년\n• 보유기술: 한우 암소·거세 지육 발골, 특수부위 정형, 수율·재고 관리\n• 희망조건: 서울·경기 북부 주 5일 또는 격주 6일, 장기 근무 희망",
+      phone: "",
+      date: "2026-12-07"
+    },
+    {
+      id: "t2",
+      kind: "talent",
+      sector: "마트",
+      title: "대형마트·식자재마트 정육코너 6년차 팀장",
+      org: "이OO 팀장 (남)",
+      region: "경기",
+      area: "경기 수원·용인·화성",
+      age: "30대",
+      career: "5~10년",
+      careerNum: 6,
+      payBand: "350~400",
+      payNum: 380,
+      payText: "희망 월 380만",
+      tags: ["마트코너", "행사기획", "발주관리", "친절응대"],
+      desc: "• 경력사항: 중대형 식자재마트 정육코너 6년 근무\n• 보유기술: 돈육·수입육·한우 세절 및 대면 판매, 주말 특판 기획, 위생점검(HACCP) 대응\n• 희망조건: 경기 남부권 주 5~6일, 팀장급 포지션",
+      phone: "",
+      date: "2026-12-07"
+    },
+    {
+      id: "t3",
+      kind: "talent",
+      sector: "정육점",
+      title: "동네 정육점·정육식당 정형 및 판매 4년차",
+      org: "최OO (여)",
+      region: "인천",
+      area: "인천·부천 전지역",
+      age: "40대",
+      career: "3~5년",
+      careerNum: 4,
+      payBand: "300~350",
+      payNum: 330,
+      payText: "희망 월 330만",
+      tags: ["정형·세절", "고객응대", "진열", "성실근무"],
+      desc: "• 경력사항: 인천 소재 한우정육식당 2년, 동네 정육점 2년\n• 보유기술: 세절, 팩 포장, 선물세트 구성, 단골 고객 응대\n• 희망조건: 주 5일 근무, 오전~저녁 타임",
+      phone: "",
+      date: "2026-12-06"
+    },
+    {
+      id: "t4",
+      kind: "talent",
+      sector: "육가공",
+      title: "육가공장 세절·육절기·포장 라인 2년차",
+      org: "김OO (남)",
+      region: "충청",
+      area: "충남 천안·아산",
+      age: "20대",
+      career: "1~3년",
+      careerNum: 2,
+      payBand: "300~350",
+      payNum: 310,
+      payText: "희망 월 310만",
+      tags: ["육절기", "진공포장", "지게차자격", "체력우수"],
+      desc: "• 경력사항: 천안 식육포장처리업체 2년 근무\n• 보유기술: 냉동·냉장 세절기 운용, 진공포장, 지게차 운전 가능\n• 희망조건: 천안·아산 인근 주 5일 정규직",
+      phone: "",
+      date: "2026-12-05"
+    },
+    {
+      id: "t5",
+      kind: "talent",
+      sector: "발골",
+      title: "경력 22년 한우·돼지 발골 장인 (주간/일당 가능)",
+      org: "정OO (남)",
+      region: "경상",
+      area: "대구·경북·부산",
+      age: "60대+",
+      career: "10년+",
+      careerNum: 22,
+      payBand: "일당",
+      payNum: 400,
+      payText: "일당 22만 / 월 협의",
+      tags: ["22년경력", "발골장인", "단기대타", "고정근무"],
+      desc: "• 경력사항: 대구·경북 축산물공판장 및 대형 정육점 22년\n• 보유기술: 전 부위 발골, 신속 정확한 정형, 후배 기술 전수 가능\n• 희망조건: 주 3~5일 고정 또는 명절·행사 대타 가능",
+      phone: "",
+      date: "2026-12-04"
+    }
+  ];
+
+  // State
+  let activeTab = "job";
+  let selectedSector = "";
+  let currentDetailId = null;
+
+  const els = {
+    cards: document.getElementById("cardsContainer"),
+    countJob: document.getElementById("countJob"),
+    countTalent: document.getElementById("countTalent"),
+    countFav: document.getElementById("countFav"),
+    resultSummary: document.getElementById("resultSummary"),
+    searchInput: document.getElementById("searchInput"),
+    sortSelect: document.getElementById("sortSelect"),
+    fRegion: document.getElementById("fRegion"),
+    fAge: document.getElementById("fAge"),
+    fCareer: document.getElementById("fCareer"),
+    fPay: document.getElementById("fPay"),
+    resetBtn: document.getElementById("resetBtn"),
+    quickChips: document.getElementById("quickChips"),
+    detailModal: document.getElementById("detailModal"),
+    createModal: document.getElementById("createModal"),
+    createForm: document.getElementById("createForm")
+  };
+
+  function getCustomItems() {
+    const list = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("custom_")) {
+        try {
+          list.push(JSON.parse(localStorage.getItem(k)));
+        } catch (e) {}
+      }
+    }
+    return list;
+  }
+
+  function isFav(id) {
+    return localStorage.getItem("fav_" + id) === "1";
+  }
+
+  function toggleFav(id) {
+    const key = "fav_" + id;
+    if (localStorage.getItem(key) === "1") {
+      localStorage.removeItem(key);
+    } else {
+      localStorage.setItem(key, "1");
+    }
+    render();
+  }
+
+  function getMemo(id) {
+    return localStorage.getItem("memo_" + id) || "";
+  }
+
+  function setMemo(id, text) {
+    const key = "memo_" + id;
+    if (text.trim()) {
+      localStorage.setItem(key, text.trim());
+    } else {
+      localStorage.removeItem(key);
+    }
+  }
+
+  function getAllItems() {
+    const custom = getCustomItems();
+    const hiddenIds = new Set();
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("hidden_")) {
+        hiddenIds.add(k.slice(7));
+      }
+    }
+    const base = SAMPLE_ITEMS.filter(x => !hiddenIds.has(x.id));
+    return [...custom, ...base];
+  }
+
+  function updateSelectHighlights() {
+    [els.fRegion, els.fAge, els.fCareer, els.fPay].forEach(sel => {
+      sel.classList.toggle("has-val", Boolean(sel.value));
+    });
+  }
+
+  function filterItems(items) {
+    const q = els.searchInput.value.trim().toLowerCase();
+    const region = els.fRegion.value;
+    const age = els.fAge.value;
+    const career = els.fCareer.value;
+    const pay = els.fPay.value;
+
+    return items.filter(item => {
+      if (activeTab === "job" && item.kind !== "job") return false;
+      if (activeTab === "talent" && item.kind !== "talent") return false;
+      if (activeTab === "fav" && !isFav(item.id)) return false;
+
+      if (selectedSector && item.sector !== selectedSector) return false;
+      if (region && item.region !== region) return false;
+      if (age && item.age !== age) return false;
+      if (career && item.career !== career) return false;
+      if (pay && item.payBand !== pay) return false;
+
+      if (q) {
+        const hay = [
+          item.title, item.org, item.area, item.sector,
+          item.age, item.career, item.payText, item.desc,
+          ...(item.tags || [])
+        ].join(" ").toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function sortItems(items) {
+    const mode = els.sortSelect.value;
+    const arr = [...items];
+    if (mode === "pay_desc") {
+      arr.sort((a, b) => (b.payNum || 0) - (a.payNum || 0));
+    } else if (mode === "career_desc") {
+      arr.sort((a, b) => (b.careerNum || 0) - (a.careerNum || 0));
+    } else {
+      arr.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    }
+    return arr;
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function render() {
+    updateSelectHighlights();
+    const all = getAllItems();
+    const jobsCount = all.filter(x => x.kind === "job").length;
+    const talentsCount = all.filter(x => x.kind === "talent").length;
+    const favCount = all.filter(x => isFav(x.id)).length;
+
+    els.countJob.textContent = jobsCount;
+    els.countTalent.textContent = talentsCount;
+    els.countFav.textContent = favCount;
+
+    const filtered = sortItems(filterItems(all));
+    els.resultSummary.textContent = `조건에 맞는 결과 ${filtered.length}건`;
+
+    if (filtered.length === 0) {
+      els.cards.innerHTML = `
+        <div class="empty-box" style="grid-column: 1 / -1;">
+          <strong>조건에 맞는 공고나 인재가 아직 없어요.</strong>
+          <p>필터를 조금 넓히거나 직접 새로운 공고·인재를 등록해 보세요.</p>
+          <button type="button" class="reset-btn" onclick="document.getElementById('resetBtn').click()">필터 초기화</button>
+        </div>`;
+      return;
+    }
+
+    els.cards.innerHTML = filtered.map(item => {
+      const fav = isFav(item.id);
+      const isCustom = item.id.startsWith("custom_");
+      const kindBadge = item.kind === "job"
+        ? `<span class="badge badge-type-job">구인</span>`
+        : `<span class="badge badge-type-talent">인재</span>`;
+      const mineBadge = isCustom ? `<span class="badge badge-mine">내 등록</span>` : "";
+      const memoMark = getMemo(item.id) ? " · 메모있음" : "";
+
+      return `
+        <article class="job-card" data-id="${escapeHtml(item.id)}">
+          <div class="card-top">
+            <div class="badges">
+              ${kindBadge}
+              <span class="badge badge-sector">${escapeHtml(item.sector)}</span>
+              ${mineBadge}
+            </div>
+            <button type="button" class="fav-btn ${fav ? "active" : ""}" data-fav="${escapeHtml(item.id)}" aria-label="찜하기">
+              ${fav ? "♥" : "♡"}
+            </button>
+          </div>
+          <h3 class="card-title">${escapeHtml(item.title)}</h3>
+          <div class="card-org">
+            <strong>${escapeHtml(item.org)}</strong>
+            <span>·</span>
+            <span>${escapeHtml(item.area)}</span>
+          </div>
+          <div class="specs-grid">
+            <div class="spec-item">
+              <span class="spec-k">급여</span>
+              <span class="spec-v pay">${escapeHtml(item.payText)}</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-k">경력</span>
+              <span class="spec-v">${escapeHtml(item.career)}</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-k">지역</span>
+              <span class="spec-v">${escapeHtml(item.region)}</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-k">연령</span>
+              <span class="spec-v">${escapeHtml(item.age)}</span>
+            </div>
+          </div>
+          <div class="card-tags">
+            ${(item.tags || []).slice(0, 4).map(t => `<span class="tag-pill">#${escapeHtml(t)}</span>`).join("")}
+          </div>
+          <div class="card-foot">
+            <span>등록 ${escapeHtml(item.date || "")}${memoMark}</span>
+            <span>자세히 보기 &rsaquo;</span>
+          </div>
+        </article>
+      `;
+    }).join("");
+  }
+
+  function openDetail(id) {
+    const item = getAllItems().find(x => x.id === id);
+    if (!item) return;
+    currentDetailId = id;
+
+    document.getElementById("dTitle").textContent = item.title;
+    document.getElementById("dMeta").innerHTML = `
+      <span class="badge ${item.kind === "job" ? "badge-type-job" : "badge-type-talent"}">${item.kind === "job" ? "구인 공고" : "전문 인재"}</span>
+      <span class="badge badge-sector">${escapeHtml(item.sector)}</span>
+      <span class="badge badge-sector">${escapeHtml(item.org)}</span>
+    `;
+    document.getElementById("dSpecs").innerHTML = `
+      <div class="spec-item"><span class="spec-k">급여</span><span class="spec-v pay">${escapeHtml(item.payText)}</span></div>
+      <div class="spec-item"><span class="spec-k">경력</span><span class="spec-v">${escapeHtml(item.career)}</span></div>
+      <div class="spec-item"><span class="spec-k">지역</span><span class="spec-v">${escapeHtml(item.area)}</span></div>
+      <div class="spec-item"><span class="spec-k">연령</span><span class="spec-v">${escapeHtml(item.age)}</span></div>
+    `;
+    document.getElementById("dDesc").textContent = item.desc;
+    document.getElementById("dMemo").value = getMemo(id);
+
+    const actions = [];
+    if (item.phone) {
+      actions.push(`<a class="btn-secondary" href="tel:${escapeHtml(item.phone)}">전화 걸기 (${escapeHtml(item.phone)})</a>`);
+    }
+    actions.push(`<a class="btn-secondary" href="prompt:육가공·정육 구인구직 앱에서 본 공고 조건으로 지원/문의 초안 좀 써줘">피클에게 문의 초안 부탁</a>`);
+    if (id.startsWith("custom_")) {
+      actions.push(`<button type="button" class="btn-danger" id="deleteItemBtn">삭제</button>`);
+    }
+    document.getElementById("dActions").innerHTML = actions.join("");
+
+    const delBtn = document.getElementById("deleteItemBtn");
+    if (delBtn) {
+      delBtn.onclick = () => {
+        localStorage.removeItem(id);
+        localStorage.removeItem("fav_" + id);
+        localStorage.removeItem("memo_" + id);
+        closeDetail();
+        render();
+      };
+    }
+
+    els.detailModal.classList.add("open");
+  }
+
+  function closeDetail() {
+    if (currentDetailId) {
+      setMemo(currentDetailId, document.getElementById("dMemo").value);
+      currentDetailId = null;
+    }
+    els.detailModal.classList.remove("open");
+    render();
+  }
+
+  // Events
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeTab = btn.dataset.tab;
+      render();
+    });
+  });
+
+  els.quickChips.querySelectorAll(".quick-chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      els.quickChips.querySelectorAll(".quick-chip").forEach(c => c.classList.remove("active"));
+      chip.classList.add("active");
+      selectedSector = chip.dataset.sector;
+      render();
+    });
+  });
+
+  [els.searchInput, els.sortSelect, els.fRegion, els.fAge, els.fCareer, els.fPay].forEach(el => {
+    el.addEventListener("input", render);
+    el.addEventListener("change", render);
+  });
+
+  els.resetBtn.addEventListener("click", () => {
+    els.searchInput.value = "";
+    els.fRegion.value = "";
+    els.fAge.value = "";
+    els.fCareer.value = "";
+    els.fPay.value = "";
+    selectedSector = "";
+    els.quickChips.querySelectorAll(".quick-chip").forEach((c, idx) => {
+      c.classList.toggle("active", idx === 0);
+    });
+    render();
+  });
+
+  els.cards.addEventListener("click", e => {
+    const favBtn = e.target.closest("[data-fav]");
+    if (favBtn) {
+      e.stopPropagation();
+      toggleFav(favBtn.dataset.fav);
+      return;
+    }
+    const card = e.target.closest(".job-card");
+    if (card) {
+      openDetail(card.dataset.id);
+    }
+  });
+
+  document.getElementById("closeDetailBtn").addEventListener("click", closeDetail);
+  els.detailModal.addEventListener("click", e => {
+    if (e.target === els.detailModal) closeDetail();
+  });
+  document.getElementById("dMemo").addEventListener("input", e => {
+    if (currentDetailId) setMemo(currentDetailId, e.target.value);
+  });
+
+  document.getElementById("openCreateBtn").addEventListener("click", () => {
+    els.createModal.classList.add("open");
+  });
+  document.getElementById("closeCreateBtn").addEventListener("click", () => {
+    els.createModal.classList.remove("open");
+  });
+  els.createModal.addEventListener("click", e => {
+    if (e.target === els.createModal) els.createModal.classList.remove("open");
+  });
+
+  els.createForm.addEventListener("submit", e => {
+    e.preventDefault();
+    const id = "custom_" + Date.now();
+    const payBand = document.getElementById("cPayBand").value;
+    const payMap = { "~300": 280, "300~350": 325, "350~400": 375, "400~450": 425, "450+": 470, "일당": 300 };
+    const career = document.getElementById("cCareer").value;
+    const careerMap = { "신입": 0, "1~3년": 2, "3~5년": 4, "5~10년": 7, "10년+": 12 };
+
+    const item = {
+      id,
+      kind: document.getElementById("cKind").value,
+      sector: document.getElementById("cSector").value,
+      title: document.getElementById("cTitle").value.trim(),
+      org: document.getElementById("cOrg").value.trim(),
+      region: document.getElementById("cRegion").value,
+      area: document.getElementById("cArea").value.trim(),
+      age: document.getElementById("cAge").value,
+      career,
+      careerNum: careerMap[career] || 0,
+      payBand,
+      payNum: payMap[payBand] || 0,
+      payText: document.getElementById("cPayText").value.trim(),
+      phone: document.getElementById("cPhone").value.trim(),
+      tags: document.getElementById("cTags").value.split(",").map(s => s.trim()).filter(Boolean),
+      desc: document.getElementById("cDesc").value.trim(),
+      date: new Date().toISOString().slice(0, 10)
+    };
+
+    localStorage.setItem(id, JSON.stringify(item));
+    els.createForm.reset();
+    els.createModal.classList.remove("open");
+
+    // Switch to the tab matching what was just created
+    activeTab = item.kind;
+    document.querySelectorAll(".tab-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.tab === activeTab);
+    });
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

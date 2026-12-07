@@ -1,0 +1,16 @@
+{
+  "name": "육가공·정육 전문 구인구직",
+  "short_name": "정육구인구직",
+  "description": "정육점·마트·육가공 전문직 지역·나이·경력·급여별 매칭",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FAF7F2",
+  "theme_color": "#A61C28",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
