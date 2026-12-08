@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# 대표 페이지
+Sitemap: https://jangmork73-dotcom.github.io/meat-jobs/sitemap.xml

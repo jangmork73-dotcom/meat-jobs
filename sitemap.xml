@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://jangmork73-dotcom.github.io/meat-jobs/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://jangmork73-dotcom.github.io/meat-jobs/og-image.png</image:loc>
+      <image:title>정육점·마트 정육코너·육가공 구인구직 무료 웹앱</image:title>
+    </image:image>
+  </url>
+</urlset>
