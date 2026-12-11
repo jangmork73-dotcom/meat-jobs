@@ -2492,29 +2492,54 @@
       if (holds.size === 0) startTimer();
     }
 
-    // 마우스 오버 — 데스크톱에서만
+    // 마우스 오버 — 데스크톱에서만 멈추고, 벗어나면 재개
     banner.addEventListener("pointerenter", e => {
       if (e.pointerType === "mouse") hold("hover");
     });
-    banner.addEventListener("pointerleave", e => {
-      if (e.pointerType === "mouse") release("hover");
-    });
+    // 나가기 이벤트는 pointerType 이 비어 오는 경우가 있어 종류를 보지 않는다
+    banner.addEventListener("pointerleave", () => release("hover"));
+    banner.addEventListener("mouseleave", () => release("hover"));
+    // 포인터가 창 밖으로 나가거나 iframe 경계를 넘어 leave 가 유실되더라도
+    // 다음 포인터 움직임에서 실제 hover 상태를 보고 풀어 준다
+    document.addEventListener("pointermove", () => {
+      if (holds.has("hover") && !banner.matches(":hover")) release("hover");
+    }, { passive: true });
 
-    // 터치/펜 — 누르고 있는 동안 멈추고, 뗀 뒤 잠시 뒤 재개
+    // 터치/펜 — 누르는 동안 멈추고, 뗀 뒤 잠시 뒤 재개
+    function startTouchHold() {
+      if (touchReleaseTimer !== null) {
+        clearTimeout(touchReleaseTimer);
+        touchReleaseTimer = null;
+      }
+      hold("touch");
+    }
+    function scheduleTouchRelease() {
+      if (touchReleaseTimer !== null) clearTimeout(touchReleaseTimer);
+      touchReleaseTimer = setTimeout(() => {
+        touchReleaseTimer = null;
+        release("touch");
+      }, RESUME_AFTER_TOUCH);
+    }
     banner.addEventListener("pointerdown", e => {
       if (e.pointerType === "mouse") return;
-      hold("touch");
-      if (touchReleaseTimer !== null) clearTimeout(touchReleaseTimer);
+      startTouchHold();
     });
     ["pointerup", "pointercancel"].forEach(type => {
       banner.addEventListener(type, e => {
         if (e.pointerType === "mouse") return;
-        if (touchReleaseTimer !== null) clearTimeout(touchReleaseTimer);
-        touchReleaseTimer = setTimeout(() => {
-          touchReleaseTimer = null;
-          release("touch");
-        }, RESUME_AFTER_TOUCH);
+        scheduleTouchRelease();
       });
+    });
+    // 손가락이 배너 밖에서 떨어져도 풀리도록
+    ["pointerup", "pointercancel"].forEach(type => {
+      window.addEventListener(type, e => {
+        if (e.pointerType === "mouse") return;
+        if (holds.has("touch")) scheduleTouchRelease();
+      }, true);
+    });
+    window.addEventListener("blur", () => {
+      holds.delete("hover");
+      if (holds.size === 0) startTimer();
     });
 
     // 인디케이터 점 — 누르면 해당 문구로 이동 (배너 탭 전환은 막음)
