@@ -1070,7 +1070,7 @@
         <div class="detail-body" id="dDesc"></div>
       </div>
       <div class="detail-section">
-        <h4>내 메모 (면접·통화 기록)</h4>
+        <h4 id="dMemoTitle">내 메모 (면접·통화 기록)</h4>
         <textarea id="dMemo" class="memo-area" placeholder="통화 내용, 면접 일정, 희망 조건 등을 메모해 두세요."></textarea>
       </div>
       <div class="modal-actions" id="dActions"></div>
@@ -1886,6 +1886,9 @@
       ? "주요 품목·조건 태그 (쉼표로 구분)"
       : "주요 기술·조건 태그 (쉼표로 구분)";
     document.getElementById("lblDesc").textContent = sup ? "상세 소개 및 납품 조건" : "상세 설명";
+    document.getElementById("cTags").placeholder = sup
+      ? "예: 한돈 부분육, 주3회 배송, 월정산"
+      : "예: 한우정형, 주5일, 중식제공";
     document.getElementById("cDesc").placeholder = sup
       ? "취급 품목(부분육·지육·특수부위), 최소 주문량, 배송 방식과 주기, 결제 조건, 사업자 여부 등을 적어주세요."
       : "근무시간, 휴무일, 주요 업무(발골/정형/진열/세절), 복리후생 등을 적어주세요.";
@@ -2143,6 +2146,10 @@
       <div class="spec-item"><span class="spec-k">연령</span><span class="spec-v">${escapeHtml(item.age)}</span></div>
     `;
     document.getElementById("dDescTitle").textContent = sup ? "상세 소개 및 납품 조건" : "상세 조건 및 업무 내용";
+    document.getElementById("dMemoTitle").textContent = sup ? "내 메모 (납품 문의·단가 기록)" : "내 메모 (면접·통화 기록)";
+    document.getElementById("dMemo").placeholder = sup
+      ? "통화 내용, 납품 단가·물량 협의, 배송 일정 등을 메모해 두세요."
+      : "통화 내용, 면접 일정, 희망 조건 등을 메모해 두세요.";
     document.getElementById("dDesc").textContent = item.desc;
     document.getElementById("dMemo").value = getMemo(id);
 
@@ -2150,7 +2157,9 @@
     if (item.phone) {
       actions.push(`<a class="btn-secondary" href="tel:${escapeHtml(item.phone)}">전화 걸기 (${escapeHtml(item.phone)})</a>`);
     }
-    actions.push(`<a class="btn-secondary" href="prompt:육가공·정육 구인구직 앱에서 본 공고 조건으로 지원/문의 초안 좀 써줘">피클에게 문의 초안 부탁</a>`);
+    actions.push(sup
+      ? `<a class="btn-secondary" href="prompt:육가공·정육 구인구직 앱에서 본 납품업체에 납품 문의(품목·물량·단가·배송) 초안 좀 써줘">피클에게 문의 초안 부탁</a>`
+      : `<a class="btn-secondary" href="prompt:육가공·정육 구인구직 앱에서 본 공고 조건으로 지원/문의 초안 좀 써줘">피클에게 문의 초안 부탁</a>`);
     if (isMine(item)) {
       actions.push(`<button type="button" class="btn-danger" id="deleteItemBtn">삭제</button>`);
     }
