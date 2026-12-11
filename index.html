@@ -167,20 +167,22 @@
     text-overflow: ellipsis;
   }
 
-  /* 납품업체 상단 배너 */
+  /* 납품업체 상단 배너 (자동 롤링) */
   .supplier-banner {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
+    position: relative;
     margin: 12px 0 0;
-    padding: 12px 14px;
+    padding: 12px 14px 9px;
     border-radius: var(--radius);
     border: 1px solid var(--accent);
     background: linear-gradient(135deg, var(--accent-soft) 0%, var(--surface) 72%);
     box-shadow: var(--shadow);
     cursor: pointer;
-    transition: transform 0.12s ease;
+    overflow: hidden;
+    transition: transform 0.12s ease, box-shadow 0.2s ease;
+  }
+
+  .supplier-banner:hover {
+    box-shadow: 0 4px 16px rgba(166, 28, 40, 0.14);
   }
 
   .supplier-banner:active {
@@ -192,19 +194,55 @@
     outline-offset: 2px;
   }
 
-  .supplier-banner-emoji {
+  .supplier-banner-main {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* 슬라이드 무대 — 가장 긴 슬라이드 높이에 맞춰 늘어나므로 문구가 잘리지 않음 */
+  .banner-stage {
+    flex: 1 1 220px;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .banner-track {
+    display: flex;
+    transition: transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
+    will-change: transform;
+  }
+
+  .banner-slide {
+    flex: 0 0 100%;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 1px 0;
+  }
+
+  .banner-emoji {
     font-size: 26px;
     line-height: 1;
     flex-shrink: 0;
+    display: inline-block;
+    transform-origin: 50% 60%;
   }
 
-  .supplier-banner-text {
+  .banner-copy {
     min-width: 0;
-    flex: 1 1 180px;
+    flex: 1 1 auto;
+    word-break: keep-all;
   }
 
-  .supplier-banner-title {
+  .banner-title {
     margin: 0;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
     font-family: 'Do Hyeon', 'Pretendard', sans-serif;
     font-size: 15px;
     font-weight: 400;
@@ -213,7 +251,7 @@
     line-height: 1.3;
   }
 
-  .supplier-banner-sub {
+  .banner-sub {
     margin: 2px 0 0;
     font-size: 11.5px;
     color: var(--ink-2);
@@ -224,6 +262,65 @@
     font-family: 'JetBrains Mono', 'Pretendard', monospace;
     font-weight: 700;
     color: var(--accent);
+  }
+
+  /* LIVE · 직거래 · 무료 등록 배지 — 은은한 펄스 + 광택 */
+  .banner-badge {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 7px 1px 6px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-family: 'Pretendard', sans-serif;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    line-height: 1.5;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .banner-badge::after {
+    content: "";
+    position: absolute;
+    top: -2px;
+    bottom: -2px;
+    left: -60%;
+    width: 45%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.8), transparent);
+    animation: badgeShimmer 3.5s ease-in-out infinite;
+  }
+
+  .banner-badge .live-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: currentColor;
+    animation: livePulse 1.8s ease-out infinite;
+  }
+
+  @keyframes badgeShimmer {
+    0% { left: -60%; }
+    45%, 100% { left: 135%; }
+  }
+
+  @keyframes livePulse {
+    0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.85); }
+    70% { box-shadow: 0 0 0 5px rgba(255, 255, 255, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+  }
+
+  @keyframes emojiPulse {
+    0%, 78%, 100% { transform: scale(1) rotate(0deg); }
+    86% { transform: scale(1.14) rotate(-5deg); }
+    94% { transform: scale(1.04) rotate(4deg); }
+  }
+
+  .banner-slide.is-active .banner-emoji {
+    animation: emojiPulse 3.5s ease-in-out infinite;
   }
 
   .supplier-banner-actions {
@@ -255,10 +352,68 @@
     transform: scale(0.97);
   }
 
-  @media (max-width: 400px) {
-    .supplier-banner { padding: 11px 12px; }
+  /* 인디케이터 점 (클릭 가능) */
+  .banner-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 3px;
+    margin-top: 5px;
+  }
+
+  .banner-dot {
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+
+  .banner-dot::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--ink-3);
+    opacity: 0.4;
+    transition: width 0.25s ease, background 0.25s ease, opacity 0.25s ease;
+  }
+
+  .banner-dot:hover::before { opacity: 0.8; }
+
+  .banner-dot.is-active::before {
+    width: 16px;
+    background: var(--accent);
+    opacity: 1;
+  }
+
+  .banner-dot:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+    border-radius: 999px;
+  }
+
+  @media (max-width: 420px) {
+    .supplier-banner { padding: 11px 12px 8px; }
+    .supplier-banner-main { gap: 8px; }
+    .banner-stage { flex: 1 1 100%; }
+    .banner-title { font-size: 14px; }
+    .banner-sub { font-size: 11px; }
+    .banner-emoji { font-size: 24px; }
     .supplier-banner-actions { margin-left: 0; width: 100%; }
     .supplier-banner-actions .banner-btn { flex: 1; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .supplier-banner,
+    .banner-track { transition: none; }
+    .banner-badge::after,
+    .banner-badge .live-dot,
+    .banner-slide.is-active .banner-emoji { animation: none; }
+    .banner-dot::before { transition: none; }
   }
 
   .btn-primary {
@@ -942,15 +1097,42 @@
       <button type="button" class="btn-primary" id="openCreateBtn">+ 등록하기</button>
     </header>
 
-    <section class="supplier-banner" id="supplierBanner" role="button" tabindex="0" aria-label="돼지 육가공·한우 납품 가능 업체 보기">
-      <span class="supplier-banner-emoji" aria-hidden="true">🥩</span>
-      <div class="supplier-banner-text">
-        <p class="supplier-banner-title">돼지 육가공 · 한우 납품 가능 업체</p>
-        <p class="supplier-banner-sub">정육점·식당·식자재마트에 납품할 업체를 찾거나 직접 등록하세요. 지금 <span class="supplier-banner-count" id="bannerCount">0곳</span></p>
+    <section class="supplier-banner" id="supplierBanner" role="button" tabindex="0" aria-label="돼지 육가공·한우 납품 가능 업체 보기 — 배너를 누르면 납품 업체 목록으로 이동합니다">
+      <div class="supplier-banner-main">
+        <div class="banner-stage">
+          <div class="banner-track" id="bannerTrack">
+            <div class="banner-slide is-active" data-banner-slide="0">
+              <span class="banner-emoji" aria-hidden="true">🥩</span>
+              <div class="banner-copy">
+                <p class="banner-title">돼지 육가공 납품 가능 업체 <span class="banner-badge"><span class="live-dot" aria-hidden="true"></span>LIVE</span></p>
+                <p class="banner-sub">정육점·식당·식자재마트 직거래 무료 등록·조회</p>
+              </div>
+            </div>
+            <div class="banner-slide" data-banner-slide="1">
+              <span class="banner-emoji" aria-hidden="true">🐄</span>
+              <div class="banner-copy">
+                <p class="banner-title">한우 납품 가능 업체 <span class="banner-badge">직거래</span></p>
+                <p class="banner-sub">지육·부분육 도매 · 단기/정기 납품 바로 연결</p>
+              </div>
+            </div>
+            <div class="banner-slide" data-banner-slide="2">
+              <span class="banner-emoji" aria-hidden="true">🔥</span>
+              <div class="banner-copy">
+                <p class="banner-title">가입비·중개수수료 0원 <span class="banner-badge">무료 등록</span></p>
+                <p class="banner-sub">지금 등록하면 구인·납품 홍보 바로 노출 · 현재 <span class="supplier-banner-count" id="bannerCount">0곳</span></p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="supplier-banner-actions">
+          <button type="button" class="banner-btn" id="bannerViewBtn">업체 보기</button>
+          <button type="button" class="banner-btn solid" id="bannerCreateBtn">납품업체 등록</button>
+        </div>
       </div>
-      <div class="supplier-banner-actions">
-        <button type="button" class="banner-btn" id="bannerViewBtn">업체 보기</button>
-        <button type="button" class="banner-btn solid" id="bannerCreateBtn">납품업체 등록</button>
+      <div class="banner-dots" id="bannerDots" aria-label="배너 문구 선택">
+        <button type="button" class="banner-dot is-active" aria-current="true" aria-label="1번째 문구: 돼지 육가공 납품 가능 업체"></button>
+        <button type="button" class="banner-dot" aria-label="2번째 문구: 한우 납품 가능 업체"></button>
+        <button type="button" class="banner-dot" aria-label="3번째 문구: 가입비·중개수수료 0원"></button>
       </div>
     </section>
 
@@ -2233,10 +2415,11 @@
     render();
   });
 
-  // 상단 납품업체 배너
+  // 상단 납품업체 배너 — 클릭 시 납품 업체 탭
   const banner = document.getElementById("supplierBanner");
   banner.addEventListener("click", () => setTab("supplier"));
   banner.addEventListener("keydown", e => {
+    if (e.target !== banner) return; // 내부 버튼의 Enter/Space 는 버튼이 처리
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       setTab("supplier");
@@ -2250,6 +2433,119 @@
     e.stopPropagation();
     openCreate("supplier");
   });
+
+  // 상단 배너 자동 롤링 (3.5초) · 인디케이터 점 · 오버/터치 중 일시정지
+  (function initBannerRolling() {
+    const track = document.getElementById("bannerTrack");
+    const dotsWrap = document.getElementById("bannerDots");
+    if (!track || !dotsWrap) return;
+    const slides = Array.from(track.querySelectorAll(".banner-slide"));
+    const dots = Array.from(dotsWrap.querySelectorAll(".banner-dot"));
+    if (slides.length < 2) return;
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const INTERVAL = 3500;
+    const RESUME_AFTER_TOUCH = 4000;
+    const holds = new Set();
+    let index = 0;
+    let timer = null;
+    let touchReleaseTimer = null;
+
+    function paint(next) {
+      index = ((next % slides.length) + slides.length) % slides.length;
+      track.style.transform = "translateX(-" + index * 100 + "%)";
+      slides.forEach((slide, i) => {
+        const on = i === index;
+        slide.classList.toggle("is-active", on);
+        slide.setAttribute("aria-hidden", on ? "false" : "true");
+      });
+      dots.forEach((dot, i) => {
+        dot.classList.toggle("is-active", i === index);
+        if (i === index) dot.setAttribute("aria-current", "true");
+        else dot.removeAttribute("aria-current");
+      });
+    }
+
+    function stopTimer() {
+      if (timer !== null) {
+        clearInterval(timer);
+        timer = null;
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      if (reduceMotion.matches || holds.size > 0) return;
+      timer = setInterval(() => {
+        if (document.hidden) return;
+        paint(index + 1);
+      }, INTERVAL);
+    }
+
+    function hold(reason) {
+      holds.add(reason);
+      stopTimer();
+    }
+
+    function release(reason) {
+      holds.delete(reason);
+      if (holds.size === 0) startTimer();
+    }
+
+    // 마우스 오버 — 데스크톱에서만
+    banner.addEventListener("pointerenter", e => {
+      if (e.pointerType === "mouse") hold("hover");
+    });
+    banner.addEventListener("pointerleave", e => {
+      if (e.pointerType === "mouse") release("hover");
+    });
+
+    // 터치/펜 — 누르고 있는 동안 멈추고, 뗀 뒤 잠시 뒤 재개
+    banner.addEventListener("pointerdown", e => {
+      if (e.pointerType === "mouse") return;
+      hold("touch");
+      if (touchReleaseTimer !== null) clearTimeout(touchReleaseTimer);
+    });
+    ["pointerup", "pointercancel"].forEach(type => {
+      banner.addEventListener(type, e => {
+        if (e.pointerType === "mouse") return;
+        if (touchReleaseTimer !== null) clearTimeout(touchReleaseTimer);
+        touchReleaseTimer = setTimeout(() => {
+          touchReleaseTimer = null;
+          release("touch");
+        }, RESUME_AFTER_TOUCH);
+      });
+    });
+
+    // 인디케이터 점 — 누르면 해당 문구로 이동 (배너 탭 전환은 막음)
+    dots.forEach((dot, i) => {
+      dot.addEventListener("click", e => {
+        e.stopPropagation();
+        paint(i);
+        if (holds.size === 0) startTimer();
+      });
+      dot.addEventListener("keydown", e => e.stopPropagation());
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stopTimer();
+      else startTimer();
+    });
+
+    if (typeof reduceMotion.addEventListener === "function") {
+      reduceMotion.addEventListener("change", () => {
+        if (reduceMotion.matches) {
+          stopTimer();
+          paint(0);
+        } else {
+          startTimer();
+        }
+      });
+    }
+
+    paint(0);
+    startTimer();
+  })();
 
   els.cards.addEventListener("click", e => {
     const favBtn = e.target.closest("[data-fav]");
