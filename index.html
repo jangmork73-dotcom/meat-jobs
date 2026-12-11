@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#A61C28">
-<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <title>정육점·마트·육가공 구인구직 · 돼지육가공·한우 납품업체 | 무료</title>
@@ -106,7 +105,8 @@
   }
 
   body {
-    padding-bottom: calc(88px + env(safe-area-inset-bottom));
+    /* 피클 미니앱·iPhone 홈 인디케이터·안드로이드 하단 바에 내용이 가리지 않도록 */
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
   }
 
   .app-shell {
@@ -1076,6 +1076,31 @@
     font-weight: 600;
     color: var(--ink);
   }
+
+  /* 화면 안 알림 — 브라우저 기본 알림창은 피클 미니앱 화면에서 뜨지 않으므로 페이지 안에 직접 표시한다 */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(18px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(10px);
+    max-width: min(92vw, 420px);
+    background: var(--ink);
+    color: var(--bg);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.28);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 200;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
 </style>
 </head>
 <body>
@@ -1243,6 +1268,7 @@
   </div>
 
   <!-- Detail Modal -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -1696,6 +1722,26 @@
     }
   ];
 
+  /* ---------- 실행 환경 ---------- */
+  // 피클 미니앱 웹뷰는 외부 네트워크가 막혀 있어 Supabase에 직접 붙을 수 없다.
+  // 이때는 같은 폴더의 app.py 백엔드(api/...)가 Supabase를 대신 조회·등록·삭제·방문기록한다.
+  // GitHub Pages(웹)에서는 지금처럼 브라우저가 Supabase에 직접 붙는다.
+  const PICKLE_MODE = (function () {
+    try { if (typeof window.initialData !== "undefined") return true; } catch (e) {}
+    try { if (location.protocol === "pickle:") return true; } catch (e) {}
+    return false;
+  })();
+
+  // GitHub Pages(PWA 설치용)에서만 매니페스트를 붙인다 — 피클 미니앱 폴더에는 그 파일이 함께 가지 않는다.
+  if (!PICKLE_MODE) {
+    try {
+      const mf = document.createElement("link");
+      mf.rel = "manifest";
+      mf.href = "manifest.webmanifest";
+      document.head.appendChild(mf);
+    } catch (e) {}
+  }
+
   /* ---------- 공용 저장소(Supabase) 연동 ---------- */
   // 프론트엔드에는 publishable(anon) 키만 넣습니다. service_role/secret 키는 절대 넣지 마세요.
   const DB = {
@@ -1707,6 +1753,7 @@
   };
 
   let remoteItems = [];
+  let remoteVisits = null;
   let dbOnline = null;
 
   function dbRequest(path, opts) {
@@ -1735,6 +1782,32 @@
 
   function dbRpc(name, args) {
     return dbRequest("/rest/v1/rpc/" + name, { method: "POST", body: args || {} });
+  }
+
+  // 피클 미니앱에서는 같은 폴더의 app.py 백엔드만 호출할 수 있다 (외부 네트워크 차단).
+  function apiRequest(path, opts) {
+    opts = opts || {};
+    const init = { method: opts.method || "GET", headers: { "Accept": "application/json" } };
+    if (opts.body !== undefined) {
+      init.headers["Content-Type"] = "application/json";
+      init.body = JSON.stringify(opts.body);
+    }
+    if (typeof AbortController !== "undefined") {
+      const ctrl = new AbortController();
+      init.signal = ctrl.signal;
+      setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 8000);
+    }
+    return fetch("api/" + path, init).then(function (res) {
+      return res.text().then(function (t) {
+        let data = null;
+        if (t) { try { data = JSON.parse(t); } catch (e) { data = t; } }
+        if (!res.ok) {
+          const msg = (data && data.message) || ("HTTP " + res.status);
+          throw new Error(msg);
+        }
+        return data;
+      });
+    });
   }
 
   function rowToItem(r) {
@@ -1824,7 +1897,44 @@
     }
   }
 
+  // 백엔드(api/listings) 응답을 화면 데이터로 반영 — { listings: [...], visits: {...} }
+  function applyBackendPayload(data) {
+    if (!data || typeof data !== "object") return;
+    if (Array.isArray(data.listings)) {
+      remoteItems = data.listings.map(rowToItem);
+      dbOnline = data.listings_error ? false : true;
+    }
+    if (data.visits) {
+      remoteVisits = data.visits;
+      renderVisitStat(remoteVisits);
+    }
+    updateStatus();
+    render();
+  }
+
+  // 미니앱이 열릴 때 앱이 /api/load 결과를 window.initialData 로 먼저 넣어 준다 → 즉시 첫 화면
+  function seedFromInitialData() {
+    if (!PICKLE_MODE) return false;
+    let data = null;
+    try { data = window.initialData; } catch (e) {}
+    if (!data || typeof data !== "object") return false;
+    applyBackendPayload(data);
+    return true;
+  }
+
   function loadRemote() {
+    if (PICKLE_MODE) {
+      return apiRequest("listings")
+        .then(function (data) {
+          applyBackendPayload(data);
+          return dbOnline;
+        })
+        .catch(function () {
+          dbOnline = false;
+          updateStatus();
+          return dbOnline;
+        });
+    }
     return dbRequest(DB.readPath + "?" + DB.select)
       .then(function (rows) {
         remoteItems = (rows || []).map(rowToItem);
@@ -1841,6 +1951,23 @@
   }
 
   async function pushItem(item) {
+    if (PICKLE_MODE) {
+      try {
+        const hash = await getOwnerHash();
+        const res = await apiRequest("listings", {
+          method: "POST",
+          body: itemToRow(item, hash)
+        });
+        dbOnline = !(res && res.ok === false);
+        updateStatus();
+        loadRemote();
+        return dbOnline;
+      } catch (e) {
+        dbOnline = false;
+        updateStatus();
+        return false;
+      }
+    }
     try {
       const hash = await getOwnerHash();
       await dbRequest(DB.writePath, {
@@ -1860,6 +1987,19 @@
   }
 
   async function deleteCloud(id) {
+    if (PICKLE_MODE) {
+      try {
+        const hash = await getOwnerHash();
+        const res = await apiRequest("delete", {
+          method: "POST",
+          body: { id: id, secret: hash }
+        });
+        loadRemote();
+        return Boolean(res && res.ok === true);
+      } catch (e) {
+        return null;
+      }
+    }
     try {
       const hash = await getOwnerHash();
       const ok = await dbRpc("delete_listing", { p_id: id, p_owner_hash: hash });
@@ -1876,6 +2016,15 @@
       ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
   }
 
+  function renderVisitStat(v) {
+    const el = document.getElementById("visitStat");
+    if (!el || !v) return;
+    const today = v.today || {};
+    el.textContent = "오늘 방문자 " + Number(today.visitors || 0) + "명 · 어제 " +
+      Number(v.yesterday || 0) + "명 · 최근 7일 " + Number(v.week || 0) + "명";
+    el.hidden = false;
+  }
+
   // 방문 기록: 브라우저마다 고유 키를 만들어 하루 1회만 집계 (sessionStorage 로 세션 중복 방지)
   async function trackVisit() {
     const key = storedKey("mj_visitor");
@@ -1883,7 +2032,12 @@
     try { counted = sessionStorage.getItem("mj_visit_" + todayLocal()) === "1"; } catch (e) {}
     if (!counted) {
       try {
-        await dbRpc("record_visit", { p_key: key });
+        if (PICKLE_MODE) {
+          const res = await apiRequest("visit", { method: "POST", body: { key: key } });
+          if (res && res.visits) applyBackendPayload({ visits: res.visits });
+        } else {
+          await dbRpc("record_visit", { p_key: key });
+        }
         try { sessionStorage.setItem("mj_visit_" + todayLocal(), "1"); } catch (e) {}
       } catch (e) {}
     }
@@ -1891,8 +2045,11 @@
   }
 
   async function refreshVisitStats() {
-    const el = document.getElementById("visitStat");
-    if (!el) return;
+    if (PICKLE_MODE) {
+      if (remoteVisits) { renderVisitStat(remoteVisits); return; }
+      try { applyBackendPayload(await apiRequest("listings")); } catch (e) {}
+      return;
+    }
     try {
       const res = await Promise.all([
         dbRpc("get_daily_visits", {}),
@@ -1900,10 +2057,11 @@
       ]);
       const today = (res[0] && res[0][0]) || { visitors: 0, visits: 0 };
       const series = res[1] || [];
-      const yest = series.length >= 2 ? Number(series[series.length - 2].visitors || 0) : 0;
-      const week = series.reduce(function (s, r) { return s + Number(r.visitors || 0); }, 0);
-      el.textContent = "오늘 방문자 " + today.visitors + "명 · 어제 " + yest + "명 · 최근 7일 " + week + "명";
-      el.hidden = false;
+      renderVisitStat({
+        today: today,
+        yesterday: series.length >= 2 ? Number(series[series.length - 2].visitors || 0) : 0,
+        week: series.reduce(function (s, r) { return s + Number(r.visitors || 0); }, 0)
+      });
     } catch (e) {}
   }
 
@@ -2215,6 +2373,17 @@
       .replace(/"/g, "&quot;");
   }
 
+  // 브라우저 기본 알림창은 피클 미니앱 화면에서 뜨지 않으므로 페이지 안 토스트로 알린다.
+  let toastTimer = null;
+  function showToast(message) {
+    const el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = message;
+    el.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove("show"); }, 4500);
+  }
+
   function render() {
     updateSelectHighlights();
     const all = getAllItems();
@@ -2364,9 +2533,11 @@
         if (!wasRemote) return;
         const ok = await deleteCloud(id);
         if (ok === false) {
-          alert("공용 저장소에서 삭제 권한을 확인하지 못했습니다. 다른 기기에서 등록한 글은 작성한 기기에서만 삭제할 수 있습니다.");
+          showToast("공용 저장소에서 삭제 권한을 확인하지 못했습니다. 다른 기기에서 등록한 글은 작성한 기기에서만 삭제할 수 있습니다.");
         } else if (ok === null) {
-          alert("지금은 공용 저장소에 연결되지 않아 서버에서 삭제하지 못했습니다. 연결된 뒤 다시 시도해 주세요.");
+          showToast("지금은 공용 저장소에 연결되지 않아 서버에서 삭제하지 못했습니다. 연결된 뒤 다시 시도해 주세요.");
+        } else {
+          showToast("삭제했습니다.");
         }
       };
     }
@@ -2647,15 +2818,22 @@
     setTab(item.kind);
 
     // 공용 저장소에 올려 다른 방문자에게도 보이게 한다 (실패하면 이 기기에만 저장)
-    await pushItem(item);
+    const pushed = await pushItem(item);
+    if (!pushed) {
+      showToast("공용 저장소에 연결하지 못해 이 기기에만 저장했습니다. 연결된 뒤 다시 등록해 주세요.");
+    }
   });
 
   applyKindMode();
   syncTabMode();
   render();
+  seedFromInitialData();
   loadRemote();
   trackVisit();
-  setInterval(function () { loadRemote(); refreshVisitStats(); }, 60000);
+  setInterval(function () {
+    loadRemote();
+    if (!PICKLE_MODE) refreshVisitStats();
+  }, 60000);
 
   let lastPull = Date.now();
   function pullIfStale() {
@@ -2663,10 +2841,16 @@
     lastPull = Date.now();
     loadRemote();
   }
+  // 미니앱은 다른 탭에 있다 돌아와도 화면이 살아 있으므로, 다시 보일 때마다 최신 공고·납품업체를 받아 온다.
   document.addEventListener("visibilitychange", function () {
-    if (document.visibilityState === "visible") pullIfStale();
+    if (document.visibilityState !== "visible") return;
+    if (PICKLE_MODE) loadRemote();
+    else pullIfStale();
   });
-  window.addEventListener("focus", pullIfStale);
+  window.addEventListener("focus", function () {
+    if (PICKLE_MODE) return; // 미니앱은 visibilitychange 로 처리
+    pullIfStale();
+  });
 })();
 </script>
 </body>
