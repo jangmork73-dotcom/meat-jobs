@@ -1721,7 +1721,7 @@
         <button type="button" class="btn-primary share-copy-btn" id="shareCopyBtn">공유 문구 복사</button>
         <button type="button" class="btn-secondary" id="shareCloseBtn">닫기</button>
       </div>
-      <p class="share-hint" id="shareHint">복사 버튼을 누르면 앱 주소와 등록 제목이 클립보드에 담겨요.</p>
+      <p class="share-hint" id="shareHint">복사 버튼을 누르면 앱 주소와 등록 제목이 담겨요. 복사가 안 되면 문구를 길게 눌러 복사하세요.</p>
     </div>
   </div>
 
@@ -3229,7 +3229,7 @@
     const modal = document.getElementById("shareModal");
     if (!modal) return;
     document.getElementById("shareText").value = buildShareText(item);
-    document.getElementById("shareHint").textContent = "복사 버튼을 누르면 앱 주소와 등록 제목이 클립보드에 담겨요.";
+    document.getElementById("shareHint").textContent = "복사 버튼을 누르면 앱 주소와 등록 제목이 담겨요. 복사가 안 되면 문구를 길게 눌러 복사하세요.";
     document.getElementById("shareCopyBtn").textContent = "공유 문구 복사";
     modal.classList.add("open");
   }
